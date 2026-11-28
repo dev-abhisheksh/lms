@@ -1,15 +1,24 @@
-import logger from "../config/logger";
+
+import logger from "../config/logger.js";
 
 const errorMiddleware = (err, req, res, next) => {
     const statusCode = err.statusCode || 500;
 
-    logger.error("Request failed", {
+    const logDetails = {
         method: req.method,
         url: req.originalUrl,
         statusCode,
-        message: err.message,
-        stack: err.stack
-    });
+        message: err.message
+    };
+
+    if (statusCode >= 500) {
+        logger.error("Server error", {
+            ...logDetails,
+            stack: err.stack
+        });
+    } else {
+        logger.warn("Client error", logDetails);
+    }
 
     res.status(statusCode).json({
         success: false,
